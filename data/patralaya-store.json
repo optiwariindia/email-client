@@ -1,0 +1,77 @@
+{
+  "accounts": [
+    {
+      "id": "local-default",
+      "label": "Local Sandbox",
+      "displayName": "Alex Mercer",
+      "email": "alex@patralaya.local",
+      "mode": "local",
+      "imapHost": "",
+      "imapPort": 993,
+      "imapSecure": true,
+      "imapUser": "",
+      "smtpHost": "",
+      "smtpPort": 465,
+      "smtpSecure": true,
+      "smtpUser": "",
+      "hasImapPassword": false,
+      "hasSmtpPassword": false,
+      "lastSyncedAt": "2026-11-25T15:25:31.702Z",
+      "lastSyncError": null,
+      "createdAt": "2026-11-25T09:27:31.702Z",
+      "updatedAt": "2026-11-25T09:27:31.702Z"
+    },
+    {
+      "id": "181c9a4a-a526-452e-af70-4fc28c777b4b",
+      "label": "Soochak",
+      "displayName": "Team Soochak",
+      "email": "info@soochak.bizbandhan.com",
+      "mode": "imap_smtp",
+      "imapHost": "mail.kalavadhi.com",
+      "imapPort": 993,
+      "imapSecure": false,
+      "imapUser": "info@soochak.bizbandhan.com",
+      "imapPasswordEnc": "T2LGyGi5wQBl2zjd.0J6sFhurptISUgPloUyQ1A==.KmeR/+YQ4hahA3k=",
+      "smtpHost": "mail.kalavadhi.com",
+      "smtpPort": 465,
+      "smtpSecure": true,
+      "smtpUser": "info@soochak.bizbandhan.com",
+      "smtpPasswordEnc": "Ewp7ZXakQb4o7Bt/.i8fc1FSFy8YsuZw46iZXOA==.ZpbQyTc1Fc88Lcg=",
+      "hasImapPassword": true,
+      "hasSmtpPassword": true,
+      "lastSyncedAt": null,
+      "lastSyncError": "Stored mail server password could not be decrypted (the server restarted without a persistent ENCRYPTION_KEY). Please re-enter your password in Accounts & Settings.",
+      "createdAt": "2026-11-25T15:49:53.666Z",
+      "updatedAt": "2026-11-25T17:28:02.030Z",
+      "allowSelfSignedTls": false
+    }
+  ],
+  "messages": [
+    {
+      "id": "4a5dedd6-b2f3-47d9-8369-37be3dfa20c0",
+      "accountId": "local-default",
+      "threadId": "thread-sent-sample",
+      "folder": "sent",
+      "from": {
+        "name": "Alex Mercer",
+        "address": "alex@patralaya.local"
+      },
+      "to": [
+        {
+          "name": "Release Team",
+          "address": "release@nordicstudio.example"
+        }
+      ],
+      "cc": [],
+      "subject": "Mailpit SMTP test container verified",
+      "snippet": "Confirmed the optional dev-smtp profile in docker-compose.yml delivers SMTP messages cleanly.",
+      "textBody": "Confirmed the optional dev-smtp profile in docker-compose.yml delivers SMTP messages cleanly on port 1025 with zero external credentials required.",
+      "date": "2026-11-24T11:27:31.702Z",
+      "isRead": true,
+      "isStarred": false,
+      "attachments": [],
+      "syncStatus": "synced",
+      "updatedAt": "2026-11-24T11:27:31.702Z"
+    }
+  ]
+}

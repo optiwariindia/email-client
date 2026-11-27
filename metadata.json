@@ -1,0 +1,6 @@
+{
+  "name": "Vellum Mail",
+  "description": "Minimalist IMAP and SMTP email client with offline IndexedDB sync, ExpressJS, MongoDB, and Docker Compose deployment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

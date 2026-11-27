@@ -1,0 +1,56 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: patralaya-mongo
+    restart: unless-stopped
+    volumes:
+      - patralaya_mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - patralaya_net
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: patralaya-app
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MONGODB_URI: mongodb://mongo:27017/patralaya
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      APP_PASSCODE: ${APP_PASSCODE:-}
+      ALLOW_PRIVATE_MAIL_HOSTS: ${ALLOW_PRIVATE_MAIL_HOSTS:-true}
+    networks:
+      - patralaya_net
+
+  # Optional local SMTP sink for testing outgoing mail:
+  # Run with: docker compose --profile dev-smtp up -d
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: patralaya-mailpit
+    profiles: ["dev-smtp"]
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - patralaya_net
+
+volumes:
+  patralaya_mongo_data:
+
+networks:
+  patralaya_net:
+    driver: bridge
