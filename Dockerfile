@@ -3,13 +3,13 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json* ./
-RUN npm ci || npm install
+RUN  npm install
 
 COPY . .
 RUN npm run build
 
 # Stage 2: Production runtime (Express API + built React SPA)
-FROM node:22-alpine AS runner
+FROM node:22-alpine AS production
 WORKDIR /app
 
 ENV NODE_ENV=production

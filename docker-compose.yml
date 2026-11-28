@@ -14,17 +14,18 @@ services:
     networks:
       - patralaya_net
 
-  app:
+  patralaya:
     build:
       context: .
       dockerfile: Dockerfile
+      target: production
     container_name: patralaya-app
     restart: unless-stopped
     depends_on:
       mongo:
         condition: service_healthy
-    ports:
-      - "${PORT:-3000}:3000"
+    # ports:
+    #   - "${PORT:-3000}:3000"
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -34,20 +35,6 @@ services:
       ALLOW_PRIVATE_MAIL_HOSTS: ${ALLOW_PRIVATE_MAIL_HOSTS:-true}
     networks:
       - patralaya_net
-
-  # Optional local SMTP sink for testing outgoing mail:
-  # Run with: docker compose --profile dev-smtp up -d
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: patralaya-mailpit
-    profiles: ["dev-smtp"]
-    restart: unless-stopped
-    ports:
-      - "1025:1025"
-      - "8025:8025"
-    networks:
-      - patralaya_net
-
 volumes:
   patralaya_mongo_data:
 
