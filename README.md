@@ -85,6 +85,7 @@ Configure these in `.env` or your Docker Compose environment (see `.env.example`
 | `MONGODB_URI` | *(unset)* | MongoDB connection string (e.g., `mongodb://mongo:27017/patralaya`). Falls back to `data/patralaya-store.json` when unset. |
 | `ENCRYPTION_KEY` | *(required in prod)* | 32-byte hex string or strong passphrase used for AES-256-GCM encryption of vaulted IMAP/SMTP passwords and MFA secrets. |
 | `ALLOW_PRIVATE_MAIL_HOSTS` | `false` (`true` in Compose) | Set to `true` to allow IMAP/SMTP connections to private LAN/Docker hostnames (e.g., `mailpit`, internal Dovecot/Stalwart). |
+| `ALLOW_ORG_REGISTRATION` | `true` | Set to `false` to hide the Create Organization form/links and disable `POST /api/auth/register` after initial setup. |
 
 ---
 

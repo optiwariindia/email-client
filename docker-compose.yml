@@ -21,6 +21,11 @@ services:
       target: production
     container_name: patralaya-app
     restart: unless-stopped
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     depends_on:
       mongo:
         condition: service_healthy
@@ -33,6 +38,7 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
       APP_PASSCODE: ${APP_PASSCODE:-}
       ALLOW_PRIVATE_MAIL_HOSTS: ${ALLOW_PRIVATE_MAIL_HOSTS:-true}
+      ALLOW_ORG_REGISTRATION: ${ALLOW_ORG_REGISTRATION:-true}
     networks:
       - patralaya_net
 volumes:

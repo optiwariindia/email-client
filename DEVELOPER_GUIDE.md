@@ -48,7 +48,8 @@ Express Server (server.ts -> server/routes.ts)
 │   │   ├── id.ts                   # HTTP/HTTPS-safe RFC 4122 UUID v4 generator
 │   │   └── formatters.ts           # Date, byte-size, sender label, and avatar helpers
 │   └── components/
-│       ├── AuthScreen.tsx          # Sign In (with dynamic MFA prompt) & Create Organization
+│       ├── AuthScreen.tsx          # Clean employee/admin sign-in screen (with dynamic MFA prompt)
+│       ├── LandingPage.tsx         # Product overview & env-gated Create Organization page (/landing)
 │       ├── Sidebar.tsx             # Org header, Mail/Admin switcher, mailbox picker, folders, profile trigger
 │       ├── MessageList.tsx         # Searchable/filterable message list
 │       ├── MessageReader.tsx       # Permission-gated toolbar, sandboxed HTML reader, attachments, quick reply

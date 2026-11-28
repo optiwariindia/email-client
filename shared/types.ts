@@ -287,6 +287,7 @@ export interface AuthBootstrapResponse {
   authenticated: boolean;
   hasAnyOrganization: boolean;
   hasLegacyMailboxes: boolean;
+  allowOrgRegistration: boolean;
   storageBackend: 'mongodb' | 'local-store';
   user?: UserPublic;
   organization?: Organization;

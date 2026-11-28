@@ -14,6 +14,7 @@ import type {
 import { AdminConsole, type AdminTabKey } from './components/AdminConsole';
 import { AuthScreen } from './components/AuthScreen';
 import { ComposeModal, type ComposeInitialState } from './components/ComposeModal';
+import { LandingPage } from './components/LandingPage';
 import { MessageList } from './components/MessageList';
 import { MessageReader } from './components/MessageReader';
 import { ProfileSecurityModal } from './components/ProfileSecurityModal';
@@ -93,6 +94,44 @@ export default function App() {
   const [currentUser, setCurrentUser] = useState<UserPublic | null>(null);
   const [currentOrg, setCurrentOrg] = useState<Organization | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [publicPage, setPublicPage] = useState<'signin' | 'landing'>(() => {
+    if (typeof window === 'undefined') return 'signin';
+    const p = window.location.pathname.toLowerCase();
+    return p === '/landing' || p === '/about' || p === '/register' ? 'landing' : 'signin';
+  });
+  const [scrollToRegister, setScrollToRegister] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.location.pathname.toLowerCase() === '/register' ||
+      window.location.hash === '#create-organization'
+    );
+  });
+
+  // Sync browser back/forward between Sign-In and Landing Page
+  useEffect(() => {
+    const onPopState = () => {
+      const p = window.location.pathname.toLowerCase();
+      setPublicPage(p === '/landing' || p === '/about' || p === '/register' ? 'landing' : 'signin');
+      setScrollToRegister(p === '/register' || window.location.hash === '#create-organization');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigatePublicPage = useCallback((page: 'signin' | 'landing', focusRegister = false) => {
+    setPublicPage(page);
+    setScrollToRegister(focusRegister);
+    if (typeof window !== 'undefined') {
+      const targetUrl =
+        page === 'landing'
+          ? focusRegister
+            ? '/landing#create-organization'
+            : '/landing'
+          : '/';
+      window.history.pushState({}, '', targetUrl);
+      if (!focusRegister) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, []);
 
   // Workspace view: 'mail' vs 'admin'
   const [workspaceView, setWorkspaceView] = useState<'mail' | 'admin'>('mail');
@@ -949,13 +988,37 @@ export default function App() {
   }
 
   if (!currentUser || !currentOrg) {
+    const allowOrgRegistration = bootstrapInfo?.allowOrgRegistration ?? true;
+
+    if (publicPage === 'landing') {
+      return (
+        <LandingPage
+          hasAnyOrganization={Boolean(bootstrapInfo?.hasAnyOrganization)}
+          hasLegacyMailboxes={Boolean(bootstrapInfo?.hasLegacyMailboxes)}
+          allowOrgRegistration={allowOrgRegistration}
+          scrollToRegister={scrollToRegister}
+          onNavigateSignIn={() => navigatePublicPage('signin', false)}
+          onAuthenticated={({ user, organization }) => {
+            setAuthNotice(null);
+            setCurrentUser(user);
+            setCurrentOrg(organization);
+            setWorkspaceView('mail');
+            if (typeof window !== 'undefined') {
+              window.history.replaceState({}, '', '/');
+            }
+          }}
+        />
+      );
+    }
+
     return (
       <AuthScreen
         hasAnyOrganization={Boolean(bootstrapInfo?.hasAnyOrganization)}
-        hasLegacyMailboxes={Boolean(bootstrapInfo?.hasLegacyMailboxes)}
+        allowOrgRegistration={allowOrgRegistration}
         notice={authNotice}
         darkMode={darkMode}
         onToggleTheme={() => setDarkMode((d) => !d)}
+        onOpenLanding={(focusReg = false) => navigatePublicPage('landing', focusReg)}
         onAuthenticated={({ user, organization }) => {
           setAuthNotice(null);
           setCurrentUser(user);

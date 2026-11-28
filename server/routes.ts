@@ -338,18 +338,25 @@ export function createApiRouter(): express.Router {
     });
   });
 
+  function isOrgRegistrationEnabled(): boolean {
+    const raw = (process.env.ALLOW_ORG_REGISTRATION ?? 'true').trim().toLowerCase();
+    return !['false', '0', 'no', 'off'].includes(raw);
+  }
+
   router.get('/auth/bootstrap', async (req: Request, res: Response) => {
     const [hasAnyOrganization, hasLegacyMailboxes, auth] = await Promise.all([
       storage.hasAnyOrganization(),
       storage.hasLegacyAccounts(),
       resolveAuthContext(req),
     ]);
+    const allowOrgRegistration = isOrgRegistrationEnabled();
 
     if (auth && auth.session.approved) {
       res.json({
         authenticated: true,
         hasAnyOrganization,
         hasLegacyMailboxes,
+        allowOrgRegistration,
         storageBackend: storage.getBackendType(),
         user: toPublicUser(auth.user),
         organization: auth.organization,
@@ -362,12 +369,20 @@ export function createApiRouter(): express.Router {
       authenticated: false,
       hasAnyOrganization,
       hasLegacyMailboxes,
+      allowOrgRegistration,
       storageBackend: storage.getBackendType(),
     });
   });
 
   // --- Organization Registration (Workflow A) ---
   router.post('/auth/register', async (req: Request, res: Response) => {
+    if (!isOrgRegistrationEnabled()) {
+      res.status(403).json({
+        error: 'New organization registration is disabled by server configuration.',
+      });
+      return;
+    }
+
     const body = req.body || {};
     const orgName = asString(body.organizationName, 120);
     const domain = asString(body.domain, 120).toLowerCase();

@@ -330,18 +330,39 @@ class MailStorage {
     if (this.initialized) return;
 
     const mongoUri = process.env.MONGODB_URI?.trim();
+    const isProduction = process.env.NODE_ENV === 'production';
     if (mongoUri) {
-      try {
-        await mongoose.connect(mongoUri, {
-          serverSelectionTimeoutMS: 3000,
-          connectTimeoutMS: 3000,
-        });
-        this.backend = 'mongodb';
-        console.log('[Patralaya] Connected to MongoDB.');
-      } catch (err) {
+      const maxAttempts = isProduction ? 5 : 1;
+      let lastErr: unknown = null;
+      for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+        try {
+          await mongoose.connect(mongoUri, {
+            serverSelectionTimeoutMS: 3000,
+            connectTimeoutMS: 3000,
+          });
+          this.backend = 'mongodb';
+          console.log('[Patralaya] Connected to MongoDB.');
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (attempt < maxAttempts) {
+            await new Promise((resolve) => setTimeout(resolve, 1500));
+          }
+        }
+      }
+
+      if (lastErr) {
+        if (isProduction) {
+          throw new Error(
+            `Unable to connect to MongoDB in production: ${
+              lastErr instanceof Error ? lastErr.message : String(lastErr)
+            }`
+          );
+        }
         console.warn(
           '[Patralaya] MongoDB unreachable, falling back to local JSON store:',
-          err instanceof Error ? err.message : String(err)
+          lastErr instanceof Error ? lastErr.message : String(lastErr)
         );
         this.backend = 'local-store';
       }

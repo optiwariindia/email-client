@@ -23,8 +23,8 @@ Guidance for AI coding agents and human contributors working on **Patralaya** (S
 ```bash
 npm run dev     # Express + Vite middleware on http://localhost:3000
 npm run lint    # TypeScript check (tsc --noEmit)
-npm run build   # Production Vite build to dist/
-npm run start   # Production server (node server.ts)
+npm run build   # Production Vite client (dist/) + esbuild server (dist-server/) build
+npm run start   # Production server (node dist-server/server.mjs)
 ```
 
 Always run both `npm run build` and `npm run lint` after code changes to verify clean compilation and types.
