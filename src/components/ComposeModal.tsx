@@ -2,6 +2,7 @@ import { Paperclip, Save, Send, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import type { AttachmentMeta, MailAccountPublic, MailboxPermission } from '../../shared/types';
 import { formatBytes } from '../lib/formatters';
+import { generateId } from '../lib/id';
 
 export interface ComposeInitialState {
   draftId?: string;
@@ -122,7 +123,7 @@ export function ComposeModal({
       setAttachments((prev) => [
         ...prev,
         {
-          id: crypto.randomUUID(),
+          id: generateId(),
           filename: file.name,
           contentType: file.type || 'application/octet-stream',
           size: file.size,

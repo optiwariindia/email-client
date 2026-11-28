@@ -28,6 +28,7 @@ import {
   setSessionToken,
   setSimulatedOffline,
 } from './lib/api';
+import { generateId } from './lib/id';
 import { offlineDb } from './lib/offlineDb';
 
 function computeCounts(messages: MailMessage[], activeAccountId: string | 'all'): FolderCounts {
@@ -439,7 +440,7 @@ export default function App() {
 
       if (isOffline) {
         await enqueueOfflineMutation({
-          id: crypto.randomUUID(),
+          id: generateId(),
           accountId: msg.accountId,
           type: mutationType,
           messageId: msg.id,
@@ -472,7 +473,7 @@ export default function App() {
         setMessages((prev) => prev.map((item) => (item.id === msg.id ? queuedMsg : item)));
         await offlineDb.putMessage(queuedMsg);
         await enqueueOfflineMutation({
-          id: crypto.randomUUID(),
+          id: generateId(),
           accountId: msg.accountId,
           type: mutationType,
           messageId: msg.id,
@@ -549,7 +550,7 @@ export default function App() {
 
       if (isOffline) {
         await enqueueOfflineMutation({
-          id: crypto.randomUUID(),
+          id: generateId(),
           accountId: msg.accountId,
           type: 'delete',
           messageId: msg.id,
@@ -576,7 +577,7 @@ export default function App() {
           return;
         }
         await enqueueOfflineMutation({
-          id: crypto.randomUUID(),
+          id: generateId(),
           accountId: msg.accountId,
           type: 'delete',
           messageId: msg.id,
@@ -605,7 +606,7 @@ export default function App() {
       const senderAccount = accounts.find((a) => a.id === payload.accountId) || accounts[0];
       if (!senderAccount) throw new Error('No shared mailbox available.');
 
-      const clientMessageId = crypto.randomUUID();
+      const clientMessageId = generateId();
       const now = new Date().toISOString();
       const parsedTo = payload.to
         .split(/[,;]+/)
@@ -621,7 +622,7 @@ export default function App() {
         id: clientMessageId,
         organizationId: currentOrg?.id,
         accountId: senderAccount.id,
-        threadId: payload.threadId || crypto.randomUUID().slice(0, 16),
+        threadId: payload.threadId || generateId().slice(0, 16),
         inReplyTo: payload.inReplyTo,
         folder: 'sent',
         from: { name: senderAccount.displayName, address: senderAccount.email },
@@ -654,7 +655,7 @@ export default function App() {
           ...prev.filter((m) => m.id !== payload.draftId),
         ]);
         await enqueueOfflineMutation({
-          id: crypto.randomUUID(),
+          id: generateId(),
           accountId: senderAccount.id,
           type: 'send',
           messageId: clientMessageId,
@@ -714,13 +715,13 @@ export default function App() {
       const senderAccount = accounts.find((a) => a.id === payload.accountId) || accounts[0];
       if (!senderAccount) return;
 
-      const draftId = payload.id || crypto.randomUUID();
+      const draftId = payload.id || generateId();
       const now = new Date().toISOString();
       const localDraft: MailMessage = {
         id: draftId,
         organizationId: currentOrg?.id,
         accountId: senderAccount.id,
-        threadId: payload.threadId || crypto.randomUUID().slice(0, 16),
+        threadId: payload.threadId || generateId().slice(0, 16),
         inReplyTo: payload.inReplyTo,
         folder: 'drafts',
         from: { name: senderAccount.displayName, address: senderAccount.email },
@@ -747,7 +748,7 @@ export default function App() {
         await offlineDb.putMessage(localDraft);
         setMessages((prev) => [localDraft, ...prev.filter((m) => m.id !== draftId)]);
         await enqueueOfflineMutation({
-          id: crypto.randomUUID(),
+          id: generateId(),
           accountId: senderAccount.id,
           type: 'saveDraft',
           messageId: draftId,
