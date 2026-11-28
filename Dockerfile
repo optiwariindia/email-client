@@ -23,7 +23,7 @@ RUN chmod -R a-w /app/package.json /app/node_modules /app/dist /app/dist-server
 
 # Stage 3: Hardened Distroless runtime (zero shell, zero package manager, non-root, read-only app)
 # Running `docker exec <container> sh` or `bash` fails because no shell binary exists in this image.
-FROM gcr.io/distroless/nodejs22-debian12:nonroot AS runner
+FROM gcr.io/distroless/nodejs22-debian12:nonroot AS production
 WORKDIR /app
 
 ENV NODE_ENV=production
